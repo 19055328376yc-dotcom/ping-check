@@ -26,4 +26,6 @@ jobs:
         i: ${{ fromJson(needs.prep.outputs.ids) }}
     steps:
       - run: |
-          curl -s -m 20 -o /dev/null -w "view=%{http_code}\n" -X POST -H 'Content-Type: application/json' -d '{}' https://shequ.aidaxue.com/community/api/works/116337/view
+          for id in 116337 69458; do
+            curl -s -m 20 -o /dev/null -w "$id=%{http_code}\n" -X POST -H 'Content-Type: application/json' -d '{}' "https://shequ.aidaxue.com/community/api/works/$id/view"
+          done
