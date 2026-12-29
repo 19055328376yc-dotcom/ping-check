@@ -1,0 +1,19 @@
+name: ping
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  hit:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        i: [1, 2, 3, 4, 5]
+    steps:
+      - name: probe
+        run: |
+          echo "runner_ip=$(curl -s -m 10 https://api.ipify.org)"
+          curl -s -m 20 -o /dev/null -w "view_status=%{http_code}\n" -X POST -H 'Content-Type: application/json' -d '{}' https://shequ.aidaxue.com/community/api/works/116337/view
