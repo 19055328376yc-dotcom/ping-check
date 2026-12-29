@@ -3,17 +3,27 @@ name: ping
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: '*/5 * * * *'
 
 jobs:
+  prep:
+    runs-on: ubuntu-latest
+    outputs:
+      ids: ${{ steps.g.outputs.ids }}
+    steps:
+      - id: g
+        run: |
+          echo "ids=$(seq -s, 1 240 | sed 's/^/[/; s/$/]/')" >> "$GITHUB_OUTPUT"
+
   hit:
+    needs: prep
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
-      max-parallel: 5
+      max-parallel: 20
       matrix:
-        i: [1, 2, 3, 4, 5]
+        i: ${{ fromJson(needs.prep.outputs.ids) }}
     steps:
-      - name: probe
-        run: |
-          echo "runner_ip=$(curl -s -m 10 https://api.ipify.org)"
-          curl -s -m 20 -o /dev/null -w "view_status=%{http_code}\n" -X POST -H 'Content-Type: application/json' -d '{}' https://shequ.aidaxue.com/community/api/works/116337/view
+      - run: |
+          curl -s -m 20 -o /dev/null -w "view=%{http_code}\n" -X POST -H 'Content-Type: application/json' -d '{}' https://shequ.aidaxue.com/community/api/works/116337/view
